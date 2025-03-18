@@ -41,6 +41,10 @@ resource "aws_s3_bucket_lifecycle_configuration" "aft_logging_bucket_lifecycle_c
   provider = aws.log_archive
   bucket   = aws_s3_bucket.aft_logging_bucket.id
   rule {
+    filter {
+      prefix = ""
+    }
+
     status = "Enabled"
     id     = "aft_logging_bucket_lifecycle_configuration_rule"
 
