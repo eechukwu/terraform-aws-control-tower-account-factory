@@ -183,7 +183,7 @@ resource "aws_iam_policy" "aft_account_request" {
 
 resource "aws_iam_policy_attachment" "aft_account_request" {
   name       = "aft-account-request-processor"
-  roles      = [aws_iam_role.aft_account_request_processor.arn]
+  roles      = [aws_iam_role.aft_account_request_processor.name]
   policy_arn = aws_iam_policy.aft_account_request.arn
 }
 
