@@ -175,7 +175,7 @@ resource "aws_lambda_event_source_mapping" "aft_account_request" {
 #tfsec:ignore:aws-iam-no-policy-wildcards
 resource "aws_iam_policy" "aft_account_request" {
   name   = "aft-account-request-processor"
-  policy = templatefile("${path.module}/iam/lambda_policies/aft_account_request_processor.json", {
+  policy = templatefile("${path.module}/iam/lambda-policies/aft_account_request_processor.json", {
     kms_arn       = aws_kms_key.aft.arn,
     sqs_queue_arn = aws_sqs_queue.aft_account_request.arn,
   })
