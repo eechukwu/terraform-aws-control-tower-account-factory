@@ -69,3 +69,9 @@ variable "backup_recovery_point_retention" {
 variable "aft_enable_vpc" {
   type = bool
 }
+
+variable "backup_plan_schedule" {
+  description = "cron style schedule for aft controltower backup plan"
+  type = string
+  default = "cron(0 * * * ? *)"
+}

@@ -86,6 +86,13 @@ variable "backup_recovery_point_retention" {
     error_message = "Value must be between 1 and 36500."
   }
 }
+
+variable "backup_plan_schedule" {
+  description = "cron style schedule for aft controltower backup plan"
+  type = string
+  default = "cron(0 * * * ? *)"
+}
+
 variable "log_archive_bucket_object_expiration_days" {
   description = "Amount of days to keep the objects stored in the AFT logging bucket"
   type        = number

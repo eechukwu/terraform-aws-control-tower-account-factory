@@ -190,7 +190,7 @@ variable "aft_framework_repo_git_ref" {
   type = string
 }
 
-variable "terraform_version" {
+variable "terraform_version" { #! NOT USED
   type = string
 }
 
