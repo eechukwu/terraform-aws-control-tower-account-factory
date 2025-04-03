@@ -17,6 +17,22 @@ output "audit_account_id" {
   value = var.audit_account_id
 }
 
+output "code_connection_arn" {
+  value = module.aft_code_repositories.codeconnections_connection_arn
+}
+
+output "account_request_codepipeline_role_arn" {
+  value = module.aft_code_repositories.account_request_codepipeline_role_arn
+}
+
+output "account_provisioning_customizations_codepipeline_role_arn" {
+  value = module.aft_code_repositories.account_provisioning_customizations_codepipeline_role_arn
+}
+
+output "aft_codepipeline_customizations_role_arn" {
+  value = module.aft_customizations.aft_codepipeline_customizations_role_arn
+}
+
 #########################################
 # General AFT Vars
 #########################################
