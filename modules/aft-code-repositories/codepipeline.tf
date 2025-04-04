@@ -221,6 +221,29 @@ resource "aws_codepipeline" "codecommit_account_provisioning_customizations" {
     }
   }
 
+  ############################################################## #TODO Learn how any of this works
+  # WAIT FOR HUMANS #TODO
+  ##############################################################
+  stage {
+    name = "Approval"
+
+    action {
+      name             = "account-provisioning-customizations"
+      category         = "Source"
+      owner            = "AWS"
+      provider         = "CodeCommit"
+      version          = "1"
+      output_artifacts = ["account-provisioning-customizations"]
+
+      configuration = {
+        RepositoryName       = var.account_provisioning_customizations_repo_name
+        BranchName           = var.account_provisioning_customizations_repo_branch
+        PollForSourceChanges = false
+        OutputArtifactFormat = "CODE_ZIP"
+      }
+    }
+  }
+
   ##############################################################
   # Account Provisioning Customizations - Terraform Apply
   ##############################################################
