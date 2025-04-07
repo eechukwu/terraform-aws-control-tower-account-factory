@@ -167,33 +167,33 @@ resource "aws_lambda_function" "aft_account_request_processor" {
 
 }
 
-resource "aws_lambda_event_source_mapping" "aft_account_request" {
-  event_source_arn = aws_sqs_queue.aft_account_request.arn
-  function_name    = aws_lambda_function.aft_account_request_processor.arn
-}
-
-#tfsec:ignore:aws-iam-no-policy-wildcards
-resource "aws_iam_policy" "aft_account_request" {
-  name   = "aft-account-request-processor"
-  policy = templatefile("${path.module}/iam/lambda-policies/aft_account_request_processor.json", {
-    kms_arn       = aws_kms_key.aft.arn,
-    sqs_queue_arn = aws_sqs_queue.aft_account_request.arn,
-  })
-}
-
-resource "aws_iam_policy_attachment" "aft_account_request" {
-  name       = "aft-account-request-processor"
-  roles      = [aws_iam_role.aft_account_request_processor.name]
-  policy_arn = aws_iam_policy.aft_account_request.arn
-}
-
-# resource "aws_lambda_permission" "aft_account_request_processor" {
-#   statement_id  = "AllowExecutionFromCloudWatch"
-#   action        = "lambda:InvokeFunction"
-#   function_name = aws_lambda_function.aft_account_request_processor.function_name
-#   principal     = "events.amazonaws.com"
-#   source_arn    = aws_cloudwatch_event_rule.aft_account_request_processor.arn
+# resource "aws_lambda_event_source_mapping" "aft_account_request" {
+#   event_source_arn = aws_sqs_queue.aft_account_request.arn
+#   function_name    = aws_lambda_function.aft_account_request_processor.arn
 # }
+
+# #tfsec:ignore:aws-iam-no-policy-wildcards
+# resource "aws_iam_policy" "aft_account_request" {
+#   name   = "aft-account-request-processor"
+#   policy = templatefile("${path.module}/iam/lambda-policies/aft_account_request_processor.json", {
+#     kms_arn       = aws_kms_key.aft.arn,
+#     sqs_queue_arn = aws_sqs_queue.aft_account_request.arn,
+#   })
+# }
+
+# resource "aws_iam_policy_attachment" "aft_account_request" {
+#   name       = "aft-account-request-processor"
+#   roles      = [aws_iam_role.aft_account_request_processor.name]
+#   policy_arn = aws_iam_policy.aft_account_request.arn
+# }
+
+resource "aws_lambda_permission" "aft_account_request_processor" {
+  statement_id  = "AllowExecutionFromCloudWatch"
+  action        = "lambda:InvokeFunction"
+  function_name = aws_lambda_function.aft_account_request_processor.function_name
+  principal     = "events.amazonaws.com"
+  source_arn    = aws_cloudwatch_event_rule.aft_account_request_processor.arn
+}
 
 #tfsec:ignore:aws-cloudwatch-log-group-customer-key
 resource "aws_cloudwatch_log_group" "aft_account_request_processor" {
