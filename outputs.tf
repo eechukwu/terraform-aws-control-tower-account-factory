@@ -33,6 +33,13 @@ output "aft_codepipeline_customizations_role_arn" {
   value = module.aft_customizations.aft_codepipeline_customizations_role_arn
 }
 
+output "notification_topic_arn" {
+  value = module.aft_account_request_framework.aft_sns_topic_arn
+}
+output "failure_notification_topic_arn" {
+  value = module.aft_account_request_framework.aft_failure_sns_topic_arn
+}
+
 #########################################
 # General AFT Vars
 #########################################
