@@ -161,7 +161,7 @@ resource "aws_codepipeline" "codeconnections_account_request" {
     }
   }
   ##############################################################
-  # Plan
+  # Terraform Plan
   ##############################################################
     stage {
     name = "terraform-plan"

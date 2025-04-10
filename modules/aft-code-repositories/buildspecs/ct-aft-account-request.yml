@@ -3,6 +3,7 @@
 #
 version: 0.2
 
+
 phases:
   pre_build:
     commands:
@@ -82,3 +83,7 @@ phases:
   post_build:
     commands:
       - echo "Post-Build"
+artifacts:
+  type : json
+  files:
+    - '/tmp/tf-account-request.plan'
