@@ -34,15 +34,36 @@ resource "aws_codepipeline" "codecommit_account_request" {
       provider         = "CodeCommit"
       version          = "1"
       output_artifacts = ["account-request"]
+      run_order = "1"
 
       configuration = {
         RepositoryName       = var.account_request_repo_name
         BranchName           = var.account_request_repo_branch
         PollForSourceChanges = false
         OutputArtifactFormat = "CODE_ZIP"
+        
       }
     }
   }
+
+  ##############################################################
+  # Approval
+  ##############################################################
+  stage {
+    name = "Approve"
+
+    action {
+      name             = "Manual-Approval"
+      category         = "Approval"
+      owner            = "AWS"
+      provider         = "Manual"
+      input_artifacts  = []
+      output_artifacts = []
+      version          = "1"
+      run_order        = "2"
+    }
+  }
+
 
   ##############################################################
   # Apply Account Request
@@ -58,7 +79,7 @@ resource "aws_codepipeline" "codecommit_account_request" {
       input_artifacts  = ["account-request"]
       output_artifacts = ["account-request-terraform"]
       version          = "1"
-      run_order        = "2"
+      run_order        = "3"
       configuration = {
         ProjectName = aws_codebuild_project.account_request.name
       }
