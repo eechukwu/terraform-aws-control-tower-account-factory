@@ -81,7 +81,7 @@ phases:
       - |
         if [ $TF_DISTRIBUTION = "oss" ]; then
           cd ${CODEBUILD_SRC_DIR}/${CODE_SRC_DIR}
-          terraform apply tf-account-request.plan -no-color -auto-approve
+          terraform apply tf-account-request-plan -no-color -auto-approve
         fi
   post_build:
     commands:

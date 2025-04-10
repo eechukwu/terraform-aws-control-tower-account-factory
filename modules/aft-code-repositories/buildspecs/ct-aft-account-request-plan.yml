@@ -81,11 +81,11 @@ phases:
     commands:
       - |
         if [ $TF_DISTRIBUTION = "oss" ]; then
-          terraform plan -out tf-account-request.plan -no-color
+          terraform plan -out tf-account-request-plan -no-color
         fi
   post_build:
     commands:
       - echo "Post-Build"
 artifacts:
   files:
-    - 'tf-account-request.plan'
+    - 'tf-account-request-plan'
