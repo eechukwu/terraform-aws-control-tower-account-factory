@@ -77,7 +77,7 @@ phases:
     commands:
       - |
         if [ $TF_DISTRIBUTION = "oss" ]; then
-          terraform apply -no-color --auto-approve
+          terraform apply /tmp/tf-account-request.plan  -no-color --auto-approve
         fi
   post_build:
     commands:
