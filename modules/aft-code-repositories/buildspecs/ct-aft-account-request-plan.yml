@@ -82,3 +82,7 @@ phases:
   post_build:
     commands:
       - echo "Post-Build"
+artifacts:
+  type : zip
+  files:
+    - '/tmp/tf-account-request.plan'

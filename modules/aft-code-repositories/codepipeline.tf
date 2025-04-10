@@ -181,29 +181,22 @@ resource "aws_codepipeline" "codeconnections_account_request" {
     }
   }
   ##############################################################
-  # Approval
+  # Terraform Apply + Plan
   ##############################################################
   stage {
-    name = "Approve"
+    name = "Terraform Apply"
 
-    action {
-      name             = "Manual-Approval"
+    action{
+      name             = "Approval"
       category         = "Approval"
       owner            = "AWS"
       provider         = "Manual"
       input_artifacts  = []
       output_artifacts = []
       version          = "1"
-      run_order        = "3"
+      run_order        = "1"
     }
-  }
-
-  ##############################################################
-  # Apply Account Request
-  ##############################################################
-  stage {
-    name = "terraform-apply"
-
+    
     action {
       name             = "Apply-Terraform"
       category         = "Build"
@@ -212,7 +205,7 @@ resource "aws_codepipeline" "codeconnections_account_request" {
       input_artifacts  = ["account-request-terraform-plan"]
       output_artifacts = ["account-request-terraform"]
       version          = "1"
-      run_order        = "4"
+      run_order        = "2"
       configuration = {
         ProjectName = aws_codebuild_project.account_request.name
       }
