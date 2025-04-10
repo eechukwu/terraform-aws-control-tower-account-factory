@@ -184,7 +184,7 @@ resource "aws_codepipeline" "codeconnections_account_request" {
   # Terraform Apply + Plan
   ##############################################################
   stage {
-    name = "Terraform Apply"
+    name = "Terraform-Apply"
 
     action{
       name             = "Approval"
