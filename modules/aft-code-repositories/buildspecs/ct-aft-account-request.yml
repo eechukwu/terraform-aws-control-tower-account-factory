@@ -67,7 +67,7 @@ phases:
     commands:
       - |
         cd ${DEFAULT_PATH}
-        terraform apply tf-account-request-plan -no-color -auto-approve
+        terraform apply tf-account-request.plan -no-color -auto-approve
   post_build:
     commands:
       - echo "Post-Build"
