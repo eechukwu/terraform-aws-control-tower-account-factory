@@ -3,6 +3,9 @@
 #
 version: 0.2
 
+env:
+  variables:
+    CODE_SRC_DIR: "."
 
 phases:
   pre_build:
@@ -78,8 +81,12 @@ phases:
     commands:
       - |
         if [ $TF_DISTRIBUTION = "oss" ]; then
-          terraform apply /tmp/tf-account-request.plan  -no-color --auto-approve
+          cd ${CODEBUILD_SRC_DIR}/${CODE_SRC_DIR}
+          terraform apply tf-account-request.plan -no-color -auto-approve
         fi
   post_build:
     commands:
       - echo "Post-Build"
+artifacts:
+  files:
+    - '**/*'
