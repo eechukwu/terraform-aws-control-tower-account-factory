@@ -88,4 +88,4 @@ phases:
       - echo "Post-Build"
 artifacts:
   files:
-    - 'tf-account-request-plan'
+    - $DEFAULT_PATH/*
