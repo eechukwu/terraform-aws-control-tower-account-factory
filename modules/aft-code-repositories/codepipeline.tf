@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 ##############################################################
-# CodeCommit - account-request
+# CodeCommit - account-request - WE DO NOT USE THIS CODECOMMIT
 ##############################################################
 
 resource "aws_codepipeline" "codecommit_account_request" {
@@ -46,23 +46,6 @@ resource "aws_codepipeline" "codecommit_account_request" {
     }
   }
 
-  ##############################################################
-  # Approval
-  ##############################################################
-  stage {
-    name = "Approve"
-
-    action {
-      name             = "Manual-Approval"
-      category         = "Approval"
-      owner            = "AWS"
-      provider         = "Manual"
-      input_artifacts  = []
-      output_artifacts = []
-      version          = "1"
-      run_order        = "2"
-    }
-  }
 
 
   ##############################################################
@@ -79,7 +62,7 @@ resource "aws_codepipeline" "codecommit_account_request" {
       input_artifacts  = ["account-request"]
       output_artifacts = ["account-request-terraform"]
       version          = "1"
-      run_order        = "3"
+      run_order        = "2"
       configuration = {
         ProjectName = aws_codebuild_project.account_request.name
       }
@@ -129,7 +112,7 @@ resource "aws_cloudwatch_event_target" "account_request" {
 }
 
 ##############################################################
-# CodeConnections - account-request
+# CodeConnections - account-request - THIS IS WHAT WE DO USE!
 ##############################################################
 
 moved {
@@ -166,6 +149,7 @@ resource "aws_codepipeline" "codeconnections_account_request" {
       provider         = "CodeStarSourceConnection"
       version          = "1"
       output_artifacts = ["account-request"]
+      run_order        = "1"
 
       configuration = {
         ConnectionArn        = lookup({ github = local.connection_arn.github, bitbucket = local.connection_arn.bitbucket, githubenterprise = local.connection_arn.githubenterprise, gitlab = local.connection_arn.gitlab, gitlabselfmanaged = local.connection_arn.gitlabselfmanaged }, var.vcs_provider)
@@ -174,6 +158,43 @@ resource "aws_codepipeline" "codeconnections_account_request" {
         DetectChanges        = true
         OutputArtifactFormat = "CODE_ZIP"
       }
+    }
+  }
+  ##############################################################
+  # Plan
+  ##############################################################
+    stage {
+    name = "terraform-plan"
+
+    action {
+      name             = "Plan-Terraform"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["account-request"]
+      output_artifacts = ["account-request-terraform-plan"]
+      version          = "1"
+      run_order        = "2"
+      configuration = {
+        ProjectName = aws_codebuild_project.account_request_plan.name
+      }
+    }
+  }
+  ##############################################################
+  # Approval
+  ##############################################################
+  stage {
+    name = "Approve"
+
+    action {
+      name             = "Manual-Approval"
+      category         = "Approval"
+      owner            = "AWS"
+      provider         = "Manual"
+      input_artifacts  = []
+      output_artifacts = []
+      version          = "1"
+      run_order        = "3"
     }
   }
 
@@ -188,10 +209,10 @@ resource "aws_codepipeline" "codeconnections_account_request" {
       category         = "Build"
       owner            = "AWS"
       provider         = "CodeBuild"
-      input_artifacts  = ["account-request"]
+      input_artifacts  = ["account-request-terraform-plan"]
       output_artifacts = ["account-request-terraform"]
       version          = "1"
-      run_order        = "2"
+      run_order        = "4"
       configuration = {
         ProjectName = aws_codebuild_project.account_request.name
       }
@@ -241,29 +262,6 @@ resource "aws_codepipeline" "codecommit_account_provisioning_customizations" {
       }
     }
   }
-
-  # ############################################################## #TODO Learn how any of this works
-  # # WAIT FOR HUMANS #TODO
-  # ##############################################################
-  # stage {
-  #   name = "Approval"
-
-  #   action {
-  #     name             = "account-provisioning-customizations"
-  #     category         = "Source"
-  #     owner            = "AWS"
-  #     provider         = "CodeCommit"
-  #     version          = "1"
-  #     output_artifacts = ["account-provisioning-customizations"]
-
-  #     configuration = {
-  #       RepositoryName       = var.account_provisioning_customizations_repo_name
-  #       BranchName           = var.account_provisioning_customizations_repo_branch
-  #       PollForSourceChanges = false
-  #       OutputArtifactFormat = "CODE_ZIP"
-  #     }
-  #   }
-  # }
 
   ##############################################################
   # Account Provisioning Customizations - Terraform Apply
@@ -324,6 +322,7 @@ resource "aws_codepipeline" "codeconnections_account_provisioning_customizations
       provider         = "CodeStarSourceConnection"
       version          = "1"
       output_artifacts = ["account-provisioning-customizations"]
+      run_order        = "1"
 
       configuration = {
         ConnectionArn        = lookup({ github = local.connection_arn.github, bitbucket = local.connection_arn.bitbucket, githubenterprise = local.connection_arn.githubenterprise, gitlab = local.connection_arn.gitlab, gitlabselfmanaged = local.connection_arn.gitlabselfmanaged }, var.vcs_provider)
@@ -335,6 +334,23 @@ resource "aws_codepipeline" "codeconnections_account_provisioning_customizations
     }
   }
 
+  ##############################################################
+  # Approval
+  ##############################################################
+  stage {
+    name = "Approve"
+
+    action {
+      name             = "Manual-Approval"
+      category         = "Approval"
+      owner            = "AWS"
+      provider         = "Manual"
+      input_artifacts  = []
+      output_artifacts = []
+      version          = "1"
+      run_order        = "2"
+    }
+  }
   ##############################################################
   # Account Provisioning Customizations - Terraform Apply
   ##############################################################
@@ -349,7 +365,7 @@ resource "aws_codepipeline" "codeconnections_account_provisioning_customizations
       input_artifacts  = ["account-provisioning-customizations"]
       output_artifacts = ["account-provisioning-customizations-output"]
       version          = "1"
-      run_order        = "2"
+      run_order        = "3"
       configuration = {
         ProjectName = aws_codebuild_project.account_provisioning_customizations_pipeline.name
       }
