@@ -215,6 +215,7 @@ resource "aws_codepipeline" "codeconnections_account_request" {
       run_order        = "4"
       configuration = {
         ProjectName = aws_codebuild_project.account_request.name
+        PrimarySource = "account-request"
       }
     }
   }
