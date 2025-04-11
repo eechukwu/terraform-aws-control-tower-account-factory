@@ -73,5 +73,7 @@ phases:
     commands:
       - echo "Post-Build"
 artifacts:
+  type : zip
   files:
-    - $DEFAULT_PATH/tf-account-request.plan
+    - '/tmp/tf-account-request.plan'
+  # discard-paths: yes
