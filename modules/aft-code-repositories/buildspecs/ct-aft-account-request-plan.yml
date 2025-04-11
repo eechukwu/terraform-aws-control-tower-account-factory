@@ -68,7 +68,6 @@ phases:
       - |
         terraform plan -no-color -out=/tmp/$OUTPUT_FILE_NAME.plan
         terraform show -no-color -json /tmp/$OUTPUT_FILE_NAME.plan > /tmp/$OUTPUT_FILE_NAME.json
-        ls -al /tmp
   post_build:
     commands:
       - echo "Post-Build"
