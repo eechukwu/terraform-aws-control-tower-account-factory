@@ -209,7 +209,7 @@ resource "aws_codepipeline" "codeconnections_account_request" {
       category         = "Build"
       owner            = "AWS"
       provider         = "CodeBuild"
-      input_artifacts  = ["account-request-terraform-plan"]
+      input_artifacts  = ["account-request", "account-request-terraform-plan"]
       output_artifacts = ["account-request-terraform"]
       version          = "1"
       run_order        = "4"
