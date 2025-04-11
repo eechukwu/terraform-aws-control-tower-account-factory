@@ -66,14 +66,15 @@ phases:
   build:
     commands:
       - |
-        if [ $TF_DISTRIBUTION = "oss" ]; then
-          terraform plan -out tf-account-request.plan -no-color
-        fi
+        terraform plan -out /tmp/tf-account-request.plan -no-color
+        terragrunt run-all show -json /tmp/tf-account-request.plan > /tmp/tf-account-request.json
+        ls -al /tmp
   post_build:
     commands:
       - echo "Post-Build"
+
 artifacts:
-  type : zip
   files:
     - '/tmp/tf-account-request.plan'
+    - '/tmp/tf-account-request.json'
   # discard-paths: yes
