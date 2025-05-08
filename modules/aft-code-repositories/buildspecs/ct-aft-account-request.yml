@@ -3,10 +3,6 @@
 #
 version: 0.2
 
-env:
-  variables:
-    CODE_SRC_DIR: "."
-
 phases:
   pre_build:
     commands:
