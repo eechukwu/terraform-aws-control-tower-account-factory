@@ -17,9 +17,6 @@ resource "aws_codepipeline" "aft_codecommit_customizations_codepipeline" {
     }
   }
 
-  ##############################################################
-  # Source
-  ##############################################################
   stage {
     name = "Source"
 
@@ -54,20 +51,18 @@ resource "aws_codepipeline" "aft_codecommit_customizations_codepipeline" {
     }
   }
 
-  ##############################################################
-  # Apply-AFT-Global-Customizations
-  ##############################################################
-
   stage {
-    name = "Global-Customizations"
+    name = "Global-Customizations-Plan"
+    
     action {
-      name            = "Apply"
-      category        = "Build"
-      owner           = "AWS"
-      provider        = "CodeBuild"
-      input_artifacts = ["source-aft-global-customizations"]
-      version         = "1"
-      run_order       = "2"
+      name             = "Plan"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-global-customizations"]
+      output_artifacts = ["global-plan-output"]
+      version          = "1"
+      
       configuration = {
         ProjectName = var.aft_global_customizations_terraform_codebuild_name
         EnvironmentVariables = jsonencode([
@@ -75,31 +70,141 @@ resource "aws_codepipeline" "aft_codecommit_customizations_codepipeline" {
             name  = "VENDED_ACCOUNT_ID",
             value = var.account_id,
             type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "PLAN",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-global-customizations",
+            type  = "PLAINTEXT"
           }
         ])
       }
     }
   }
-  ##############################################################
-  # Apply-AFT-Account-Customizations
-  ##############################################################
+
   stage {
-    name = "Account-Customizations"
+    name = "Global-Customizations-Approval"
 
     action {
-      name            = "Apply"
-      category        = "Build"
-      owner           = "AWS"
-      provider        = "CodeBuild"
-      input_artifacts = ["source-aft-account-customizations"]
-      version         = "1"
-      run_order       = "2"
+      name     = "ManualApproval"
+      category = "Approval"
+      owner    = "AWS"
+      provider = "Manual"
+      version  = "1"
+    }
+  }
+
+  stage {
+    name = "Global-Customizations"
+    action {
+      name             = "Apply"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-global-customizations", "global-plan-output"]
+      version          = "1"
+      configuration = {
+        ProjectName   = var.aft_global_customizations_terraform_codebuild_name
+        PrimarySource = "source-aft-global-customizations"
+        EnvironmentVariables = jsonencode([
+          {
+            name  = "VENDED_ACCOUNT_ID",
+            value = var.account_id,
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "APPLY",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-global-customizations",
+            type  = "PLAINTEXT"
+          }
+        ])
+      }
+    }
+  }
+
+  stage {
+    name = "Account-Customizations-Plan"
+
+    action {
+      name             = "Plan"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-account-customizations"]
+      output_artifacts = ["account-plan-output"]
+      version          = "1"
+      
       configuration = {
         ProjectName = var.aft_account_customizations_terraform_codebuild_name
         EnvironmentVariables = jsonencode([
           {
             name  = "VENDED_ACCOUNT_ID",
             value = var.account_id,
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "PLAN",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-account-customizations",
+            type  = "PLAINTEXT"
+          }
+        ])
+      }
+    }
+  }
+
+  stage {
+    name = "Account-Customizations-Approval"
+
+    action {
+      name     = "ManualApproval"
+      category = "Approval"
+      owner    = "AWS"
+      provider = "Manual"
+      version  = "1"
+    }
+  }
+
+  stage {
+    name = "Account-Customizations"
+
+    action {
+      name             = "Apply"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-account-customizations", "account-plan-output"]
+      version          = "1"
+      configuration = {
+        ProjectName   = var.aft_account_customizations_terraform_codebuild_name
+        PrimarySource = "source-aft-account-customizations"
+        EnvironmentVariables = jsonencode([
+          {
+            name  = "VENDED_ACCOUNT_ID",
+            value = var.account_id,
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "APPLY",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-account-customizations",
             type  = "PLAINTEXT"
           }
         ])
@@ -112,6 +217,7 @@ moved {
   from = aws_codepipeline.aft_codestar_customizations_codepipeline
   to   = aws_codepipeline.aft_codeconnections_customizations_codepipeline
 }
+
 resource "aws_codepipeline" "aft_codeconnections_customizations_codepipeline" {
   count         = local.vcs.is_codecommit ? 0 : 1
   name          = "${var.account_id}-customizations-pipeline"
@@ -128,9 +234,6 @@ resource "aws_codepipeline" "aft_codeconnections_customizations_codepipeline" {
     }
   }
 
-  ##############################################################
-  # Source
-  ##############################################################
   stage {
     name = "Source"
 
@@ -169,21 +272,18 @@ resource "aws_codepipeline" "aft_codeconnections_customizations_codepipeline" {
     }
   }
 
-  ##############################################################
-  # Apply-AFT-Global-Customizations
-  ##############################################################
-
   stage {
-    name = "AFT-Global-Customizations"
+    name = "Global-Customizations-Plan"
 
     action {
-      name            = "Apply"
-      category        = "Build"
-      owner           = "AWS"
-      provider        = "CodeBuild"
-      input_artifacts = ["source-aft-global-customizations"]
-      version         = "1"
-      run_order       = "2"
+      name             = "Plan"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-global-customizations"]
+      output_artifacts = ["global-plan-output"]
+      version          = "1"
+      
       configuration = {
         ProjectName = var.aft_global_customizations_terraform_codebuild_name
         EnvironmentVariables = jsonencode([
@@ -191,32 +291,141 @@ resource "aws_codepipeline" "aft_codeconnections_customizations_codepipeline" {
             name  = "VENDED_ACCOUNT_ID",
             value = var.account_id,
             type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "PLAN",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-global-customizations",
+            type  = "PLAINTEXT"
           }
         ])
       }
     }
-
   }
-  ##############################################################
-  # Apply-AFT-Account-Customizations
-  ##############################################################
 
   stage {
-    name = "AFT-Account-Customizations"
+    name = "Global-Customizations-Approval"
+
     action {
-      name            = "Apply"
-      category        = "Build"
-      owner           = "AWS"
-      provider        = "CodeBuild"
-      input_artifacts = ["source-aft-account-customizations"]
-      version         = "1"
-      run_order       = "2"
+      name     = "ManualApproval"
+      category = "Approval"
+      owner    = "AWS"
+      provider = "Manual"
+      version  = "1"
+    }
+  }
+
+  stage {
+    name = "Global-Customizations"
+
+    action {
+      name             = "Apply"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-global-customizations", "global-plan-output"]
+      version          = "1"
+      configuration = {
+        ProjectName   = var.aft_global_customizations_terraform_codebuild_name
+        PrimarySource = "source-aft-global-customizations"
+        EnvironmentVariables = jsonencode([
+          {
+            name  = "VENDED_ACCOUNT_ID",
+            value = var.account_id,
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "APPLY",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-global-customizations",
+            type  = "PLAINTEXT"
+          }
+        ])
+      }
+    }
+  }
+
+  stage {
+    name = "Account-Customizations-Plan"
+
+    action {
+      name             = "Plan"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-account-customizations"]
+      output_artifacts = ["account-plan-output"]
+      version          = "1"
+      
       configuration = {
         ProjectName = var.aft_account_customizations_terraform_codebuild_name
         EnvironmentVariables = jsonencode([
           {
             name  = "VENDED_ACCOUNT_ID",
             value = var.account_id,
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "PLAN",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-account-customizations",
+            type  = "PLAINTEXT"
+          }
+        ])
+      }
+    }
+  }
+
+  stage {
+    name = "Account-Customizations-Approval"
+
+    action {
+      name     = "ManualApproval"
+      category = "Approval"
+      owner    = "AWS"
+      provider = "Manual"
+      version  = "1"
+    }
+  }
+
+  stage {
+    name = "Account-Customizations"
+    action {
+      name             = "Apply"
+      category         = "Build"
+      owner            = "AWS"
+      provider         = "CodeBuild"
+      input_artifacts  = ["source-aft-account-customizations", "account-plan-output"]
+      version          = "1"
+      configuration = {
+        ProjectName   = var.aft_account_customizations_terraform_codebuild_name
+        PrimarySource = "source-aft-account-customizations"
+        EnvironmentVariables = jsonencode([
+          {
+            name  = "VENDED_ACCOUNT_ID",
+            value = var.account_id,
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "MODE",
+            value = "APPLY",
+            type  = "PLAINTEXT"
+          },
+          {
+            name  = "OUTPUT_FILE_NAME",
+            value = "tf-account-customizations",
             type  = "PLAINTEXT"
           }
         ])
